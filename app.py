@@ -14,6 +14,18 @@ def convert_types(df):
             df[col] = df[col].astype('string')
     return df
 
+# Nombre en español del tipo de dato de una columna (lo que df.info() muestra como Dtype)
+def tipo_dato(serie):
+    if pd.api.types.is_bool_dtype(serie):
+        return 'Verdadero/Falso'
+    if pd.api.types.is_integer_dtype(serie):
+        return 'Número entero'
+    if pd.api.types.is_float_dtype(serie):
+        return 'Número decimal'
+    if pd.api.types.is_datetime64_any_dtype(serie):
+        return 'Fecha'
+    return 'Texto'
+
 # Diseño del encabezado con imagen y título
 # El logo es opcional: si logo.jpg no está junto a app.py, se muestra solo el título
 TITULO = "Estadística Fácil - Una herramienta para una exploración rápida de datos"
@@ -56,10 +68,16 @@ if uploaded_file is not None:
     # Sección de Exploración inicial
     if option == 'Exploración inicial':
         st.write("1. Exploración inicial de los datos")
-        st.write(df.head())
-
-        st.write("Tipos de variables")
-        st.write(df.dtypes)
+        # Resumen equivalente a df.info(): tamaño, datos completos por columna y tipo de dato
+        st.write(f"El archivo tiene **{df.shape[0]} filas** (registros) y **{df.shape[1]} columnas** (variables).")
+        resumen = pd.DataFrame({
+            'Variable': df.columns,
+            'Datos completos': df.notna().sum().values,
+            'Datos vacíos': df.isna().sum().values,
+            'Tipo de dato': [tipo_dato(df[col]) for col in df.columns],
+        })
+        resumen.index = range(1, len(resumen) + 1)
+        st.write(resumen)
     
     # Sección de Estadísticos descriptivos
     elif option == 'Estadísticos descriptivos':
