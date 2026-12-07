@@ -1,8 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import openpyxl, sys
-print("### openpyxl version:", openpyxl.__version__, file=sys.stderr)
+from pathlib import Path
 
 # Función para convertir tipos de datos a tipos compatibles con Arrow
 def convert_types(df):
@@ -10,17 +9,23 @@ def convert_types(df):
         if pd.api.types.is_integer_dtype(df[col]):
             df[col] = df[col].astype('Int64')
         elif pd.api.types.is_float_dtype(df[col]):
-            df[col] = df[col].astype('Float32')
+            df[col] = df[col].astype('Float64')
         elif pd.api.types.is_object_dtype(df[col]):
             df[col] = df[col].astype('string')
     return df
 
 # Diseño del encabezado con imagen y título
-col1, col2 = st.columns([1, 6])
-with col1:
-    st.image('logo.jpg', width=100)
-with col2:
-    st.title("Estadística Fácil - Una herramienta para una exploración rápida de datos")
+# El logo es opcional: si logo.jpg no está junto a app.py, se muestra solo el título
+TITULO = "Estadística Fácil - Una herramienta para una exploración rápida de datos"
+LOGO = Path(__file__).parent / "logo.jpg"
+if LOGO.exists():
+    col1, col2 = st.columns([1, 6])
+    with col1:
+        st.image(str(LOGO), width=100)
+    with col2:
+        st.title(TITULO)
+else:
+    st.title(TITULO)
 
 # Panel lateral con botones
 st.sidebar.title("Menú")
